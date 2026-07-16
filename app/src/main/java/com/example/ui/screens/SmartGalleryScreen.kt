@@ -1,13 +1,19 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -15,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
@@ -29,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -58,15 +67,15 @@ fun SmartGalleryScreen(
 
     // Strings depending on language
     val isZh = language == "zh"
-    val txtCategorySort = if (isZh) "自动分类" else "Auto Category"
-    val txtFaceSort = if (isZh) "人物相册" else "Person Face"
-    val txtAll = if (isZh) "全部" else "All"
-    val txtLandscape = if (isZh) "风景" else "Scenery"
-    val txtAnimals = if (isZh) "动物" else "Animals"
-    val txtPeople = if (isZh) "人物" else "Person"
-    val txtScannedCount = if (isZh) "相册包含 ${photos.size} 张照片" else "Album has ${photos.size} photos"
-    val txtSelectPersonPrompt = if (isZh) "选择人物快照查看相册" else "Select a snapshot to view photos"
-    val txtNoPhotos = if (isZh) "此分类下暂无照片" else "No photos under this category"
+    val txtCategorySort = if (isZh) "相册分类 🐾" else "Categories 🐾"
+    val txtFaceSort = if (isZh) "喵喵人像 🐱" else "Meow Faces 🐱"
+    val txtAll = if (isZh) "全部 🐾" else "All"
+    val txtLandscape = if (isZh) "风景 🌲" else "Scenery"
+    val txtAnimals = if (isZh) "动物 🐱" else "Animals"
+    val txtPeople = if (isZh) "人物 👤" else "Person"
+    val txtScannedCount = if (isZh) "喵咪相册共有 ${photos.size} 张照片" else "Meow has ${photos.size} photos"
+    val txtSelectPersonPrompt = if (isZh) "选择可爱的面孔查看相册 😻" else "Select a cute face to view photos 😻"
+    val txtNoPhotos = if (isZh) "此分类下暂无照片喵~" else "No photos under this category yet meow~"
 
     val categories = listOf("全部", "风景", "动物", "人物")
     val categoryEnglishNames = mapOf("全部" to "All", "风景" to "Scenery", "动物" to "Animals", "人物" to "Person")
@@ -93,7 +102,8 @@ fun SmartGalleryScreen(
                 .padding(vertical = 8.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             shape = RoundedCornerShape(24.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            border = BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
                 modifier = Modifier
@@ -104,7 +114,7 @@ fun SmartGalleryScreen(
             ) {
                 Column {
                     Text(
-                        text = if (isZh) "智能分类引擎" else "Smart Classification Engine",
+                        text = if (isZh) "智能相册分类器 🐱" else "Smart Photo Categorizer 🐱",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = Slate900
@@ -117,81 +127,29 @@ fun SmartGalleryScreen(
                     )
                 }
                 Surface(
-                    color = SoftBlueBg,
+                    color = MeowOrangeLight,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        text = if (isZh) "AI 离线版" else "AI Offline",
+                        text = if (isZh) "喵喵本地守护" else "Meow Shield",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = VibrantBlueDark
+                        color = VibrantBlue
                     )
                 }
             }
         }
 
-        // Toggle Buttons between Category Classification and Face Cluster
-        Row(
+        // Toggle Segmented Control between Category Classification and Face Cluster
+        ObsidianSegmentedControl(
+            isZh = isZh,
+            isFaceClusterMode = isFaceClusterMode,
+            onTabSelected = { viewModel.setFaceClusterMode(it) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp)
-                .background(Color(0xFFE2E8F0), RoundedCornerShape(16.dp))
-                .padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(
-                onClick = { viewModel.setFaceClusterMode(false) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("toggle_category_sort"),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (!isFaceClusterMode) Color.White else Color.Transparent,
-                    contentColor = if (!isFaceClusterMode) VibrantBlueDark else Slate600
-                ),
-                shape = RoundedCornerShape(12.dp),
-                elevation = if (!isFaceClusterMode) ButtonDefaults.buttonElevation(defaultElevation = 1.dp) else null,
-                contentPadding = PaddingValues(vertical = 12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Category,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = txtCategorySort,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
-                )
-            }
-
-            Button(
-                onClick = { viewModel.setFaceClusterMode(true) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("toggle_face_sort"),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isFaceClusterMode) Color.White else Color.Transparent,
-                    contentColor = if (isFaceClusterMode) VibrantBlueDark else Slate600
-                ),
-                shape = RoundedCornerShape(12.dp),
-                elevation = if (isFaceClusterMode) ButtonDefaults.buttonElevation(defaultElevation = 1.dp) else null,
-                contentPadding = PaddingValues(vertical = 12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Face,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = txtFaceSort,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
-                )
-            }
-        }
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -215,7 +173,7 @@ fun SmartGalleryScreen(
                     // Theme-specific Pill styles
                     val containerColor = if (isSelected) VibrantBlue else Color.White
                     val contentColor = if (isSelected) Color.White else Slate900
-                    val borderStroke = if (isSelected) null else BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    val borderStroke = if (isSelected) null else BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f))
 
                     Surface(
                         modifier = Modifier
@@ -316,14 +274,14 @@ fun SmartGalleryScreen(
                         // Count photo belonging to this person
                         val count = photos.count { it.personId == person.id }
 
-                        Card(
+                        BouncyCard(
+                            onClick = { viewModel.selectPerson(person) },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { viewModel.selectPerson(person) }
                                 .testTag("person_card_${person.id}"),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            containerColor = Color.White,
                             shape = RoundedCornerShape(24.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            border = BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f))
                         ) {
                             Column(
                                 modifier = Modifier
@@ -358,15 +316,15 @@ fun SmartGalleryScreen(
                                 Spacer(modifier = Modifier.height(4.dp))
 
                                 Surface(
-                                    color = SoftPurpleBg,
+                                    color = MeowOrangeLight,
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Text(
                                         text = if (isZh) "$count 张照片" else "$count Photos",
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = PurpleAccent
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = VibrantBlue
                                     )
                                 }
                             }
@@ -480,14 +438,14 @@ fun PhotoItemCard(
         String.format("%.1f MB", mb)
     }
 
-    Card(
+    BouncyCard(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag("photo_card_${photo.id}"),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(18.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        containerColor = Color.White,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f))
     ) {
         Column {
             Box(
@@ -554,6 +512,148 @@ fun PhotoItemCard(
                         fontSize = 9.sp,
                         color = Slate400,
                         maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BouncyCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = Color.White,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(24.dp),
+    border: BorderStroke? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    var isPressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "card_scale"
+    )
+
+    Card(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        isPressed = true
+                        try {
+                            awaitRelease()
+                        } finally {
+                            isPressed = false
+                        }
+                        onClick()
+                    }
+                )
+            },
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = shape,
+        border = border,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        content = content
+    )
+}
+
+@Composable
+fun ObsidianSegmentedControl(
+    isZh: Boolean,
+    isFaceClusterMode: Boolean,
+    onTabSelected: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val txtCategorySort = if (isZh) "相册分类 🐾" else "Categories 🐾"
+    val txtFaceSort = if (isZh) "喵喵人像 🐱" else "Meow Faces 🐱"
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(MeowOrangeLight)
+            .border(BorderStroke(1.2.dp, MeowChocoLight.copy(alpha = 0.5f)), RoundedCornerShape(26.dp))
+            .padding(4.dp)
+    ) {
+        val tabWidth = maxWidth / 2
+
+        // Sliding capsule pill
+        val pillOffset by animateDpAsState(
+            targetValue = if (isFaceClusterMode) tabWidth else 0.dp,
+            animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+            label = "tab_pill_offset"
+        )
+
+        Box(
+            modifier = Modifier
+                .offset(x = pillOffset)
+                .width(tabWidth)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color.White)
+                .border(1.dp, MeowOrange.copy(alpha = 0.3f), RoundedCornerShape(22.dp))
+        )
+
+        Row(modifier = Modifier.fillMaxSize()) {
+            // Tab 1: Categories
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(22.dp))
+                    .clickable { onTabSelected(false) }
+                    .testTag("toggle_category_sort"),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Category,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = if (!isFaceClusterMode) MeowChoco else Slate600
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = txtCategorySort,
+                        color = if (!isFaceClusterMode) MeowChoco else Slate600,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+
+            // Tab 2: Faces
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(22.dp))
+                    .clickable { onTabSelected(true) }
+                    .testTag("toggle_face_sort"),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Face,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = if (isFaceClusterMode) MeowChoco else Slate600
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = txtFaceSort,
+                        color = if (isFaceClusterMode) MeowChoco else Slate600,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp
                     )
                 }
             }

@@ -2,22 +2,33 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val VibrantBlue = Color(0xFF3B82F6)
-val VibrantBlueDark = Color(0xFF1D4ED8)
-val LightBg = Color(0xFFF7F9FF)
-val Slate900 = Color(0xFF0F172A)
-val Slate600 = Color(0xFF475569)
-val Slate400 = Color(0xFF94A3B8)
-val WarmOrange = Color(0xFFEA580C)
-val SoftOrangeBg = Color(0xFFFFEDD5)
-val PurpleAccent = Color(0xFF9333EA)
-val SoftPurpleBg = Color(0xFFF3E8FF)
-val SoftBlueBg = Color(0xFFDBEAFE)
+// --- Premium Scandinavian Cozy Cat Palette (Western Modernist Aesthetic) ---
+val MeowOrange = Color(0xFFD95D39)      // Sophisticated Burnt Terracotta (Cozy, designer-grade indie)
+val MeowOrangeLight = Color(0xFFFAF2EF) // Ultra-soft warm terracotta blush (premium warm white overlay)
+val MeowPeach = Color(0xFFE07A5F)       // Soft Cozy Earthy Rose (elegant premium coral)
+val MeowPink = Color(0xFFF5EBE0)        // Soft Nordic Sand (cozy neutral)
+val MeowCream = Color(0xFFFAF9F6)       // Clean Scandinavian Alabaster (Studio-grade warm ivory base)
+val MeowChoco = Color(0xFF1E1B18)       // Elegant Charcoal Obsidian Ink (ultra-crisp contrast, high-end)
+val MeowChocoMedium = Color(0xFF6E645E) // Warm Mineral Gray (sophisticated typography subtitle)
+val MeowChocoLight = Color(0xFFE4DFDA)  // Fine Stone Outline (clean hairline card border)
+val MeowYellow = Color(0xFFE9C46A)      // Muted Ochre Gold (sophisticated highlight accent)
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Map existing theme variables to the Meow Cat Palette for 100% build compatibility
+val VibrantBlue = MeowOrange
+val VibrantBlueDark = MeowPeach
+val LightBg = MeowCream
+val Slate900 = MeowChoco
+val Slate600 = MeowChocoMedium
+val Slate400 = MeowChocoLight
+val WarmOrange = MeowOrange
+val SoftOrangeBg = MeowOrangeLight
+val PurpleAccent = MeowPeach
+val SoftPurpleBg = MeowPink
+val SoftBlueBg = MeowOrangeLight
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val Purple80 = Color(0xFFFBCFE8)
+val PurpleGrey80 = Color(0xFFF5E8FF)
+val Pink80 = Color(0xFFFFF1F2)
+val Purple40 = Color(0xFFEC4899)
+val PurpleGrey40 = Color(0xFFDB2777)
+val Pink40 = Color(0xFF9D174D)

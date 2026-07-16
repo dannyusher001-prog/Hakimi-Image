@@ -2,9 +2,14 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -18,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -88,7 +95,8 @@ fun ProfileScreen(
                 .padding(vertical = 12.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             shape = RoundedCornerShape(28.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            border = BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
                 modifier = Modifier
@@ -99,13 +107,14 @@ fun ProfileScreen(
                 Box(
                     modifier = Modifier
                         .size(60.dp)
-                        .background(SoftPurpleBg, CircleShape),
+                        .background(MeowOrangeLight, CircleShape)
+                        .border(BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f)), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "User Avatar",
-                        tint = PurpleAccent,
+                        tint = VibrantBlue,
                         modifier = Modifier.size(32.dp)
                     )
                 }
@@ -144,7 +153,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 12.dp),
-            border = BorderStroke(1.dp, Color(0xFFF1F5F9))
+            border = BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f))
         ) {
             Column {
                 // Item: Language Toggler
@@ -156,15 +165,15 @@ fun ProfileScreen(
                     onClick = { viewModel.toggleLanguage() }
                 )
 
-                Divider(color = Color(0xFFF8FAFC), modifier = Modifier.padding(horizontal = 16.dp))
+                HorizontalDivider(color = MeowChocoLight.copy(alpha = 0.4f), modifier = Modifier.padding(horizontal = 16.dp))
 
                 // Item: Reset App Database
                 ProfileItemRow(
                     icon = Icons.Default.RestartAlt,
                     title = itemReset,
                     subtitle = itemResetDesc,
-                    iconColor = WarmOrange,
-                    bgColor = SoftOrangeBg,
+                    iconColor = VibrantBlue,
+                    bgColor = MeowOrangeLight,
                     testTag = "reset_db_row",
                     onClick = {
                         viewModel.resetDatabase()
@@ -193,7 +202,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 12.dp),
-            border = BorderStroke(1.dp, Color(0xFFF1F5F9))
+            border = BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f))
         ) {
             Column {
                 // Item: Share
@@ -205,7 +214,7 @@ fun ProfileScreen(
                     onClick = shareApp
                 )
 
-                Divider(color = Color(0xFFF8FAFC), modifier = Modifier.padding(horizontal = 16.dp))
+                HorizontalDivider(color = MeowChocoLight.copy(alpha = 0.4f), modifier = Modifier.padding(horizontal = 16.dp))
 
                 // Item: Rate App
                 ProfileItemRow(
@@ -233,7 +242,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 24.dp),
-            border = BorderStroke(1.dp, Color(0xFFF1F5F9))
+            border = BorderStroke(1.dp, MeowChocoLight.copy(alpha = 0.6f))
         ) {
             Column {
                 // Item: Privacy Policy
@@ -245,7 +254,7 @@ fun ProfileScreen(
                     onClick = { showPrivacyDialog = true }
                 )
 
-                Divider(color = Color(0xFFF8FAFC), modifier = Modifier.padding(horizontal = 16.dp))
+                HorizontalDivider(color = MeowChocoLight.copy(alpha = 0.4f), modifier = Modifier.padding(horizontal = 16.dp))
 
                 // Item: User Agreement
                 ProfileItemRow(
@@ -382,10 +391,36 @@ fun ProfileItemRow(
     testTag: String = "",
     onClick: () -> Unit
 ) {
+    var isPressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.95f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "item_bounce"
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        isPressed = true
+                        try {
+                            awaitRelease()
+                        } finally {
+                            isPressed = false
+                        }
+                        onClick()
+                    }
+                )
+            }
             .padding(horizontal = 16.dp, vertical = 14.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically

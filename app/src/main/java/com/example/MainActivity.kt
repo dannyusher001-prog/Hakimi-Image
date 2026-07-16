@@ -7,13 +7,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
@@ -72,8 +74,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
                         GalleryTopBar(
-                            isZh = isZh,
-                            onReset = { viewModel.resetDatabase() }
+                            currentTab = currentTab,
+                            isZh = isZh
                         )
                     },
                     bottomBar = {
@@ -130,101 +132,85 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun GalleryTopBar(
-    isZh: Boolean,
-    onReset: () -> Unit
+    currentTab: AppTab,
+    isZh: Boolean
 ) {
-    var showMenu by remember { mutableStateOf(false) }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .height(64.dp)
-            .background(Color.White.copy(alpha = 0.7f))
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
+    Column(modifier = Modifier.fillMaxWidth().background(Color.White)) {
         Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .height(64.dp)
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(SoftBlueBg),
-                contentAlignment = Alignment.Center
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.PhotoLibrary,
-                    contentDescription = null,
-                    tint = VibrantBlue,
-                    modifier = Modifier.size(20.dp)
-                )
+                // Cute Cat Paw Badge (Logo)
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(MeowOrangeLight)
+                        .border(BorderStroke(1.2.dp, MeowOrange.copy(alpha = 0.4f)), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Pets,
+                        contentDescription = "Cute Cat Paw Logo",
+                        tint = MeowOrange,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+
+                Column {
+                    val mainTitle = if (isZh) "喵喵相册 🐾" else "MeowPhoto 🐾"
+                    val subTitle = if (isZh) "智能守护 · 喵喵管家 🐱" else "Smart Butler · Offline Secure 🐱"
+
+                    Text(
+                        text = mainTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Slate900,
+                        letterSpacing = (-0.5).sp
+                    )
+                    Text(
+                        text = subTitle,
+                        fontSize = 10.sp,
+                        color = Slate600,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
-            Column {
-                Text(
-                    text = if (isZh) "AI 智能相册清理" else "AI Gallery Clean",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Slate900,
-                    letterSpacing = (-0.5).sp
-                )
-                Text(
-                    text = if (isZh) "智慧分类 · 极致精简" else "Smart Sort & Clear",
-                    fontSize = 10.sp,
-                    color = Slate600,
-                    fontWeight = FontWeight.Medium
-                )
+            // Cute playful indicator badge on the right side of Top Bar
+            Surface(
+                color = MeowOrangeLight,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, MeowOrange.copy(alpha = 0.25f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "🐾",
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        text = if (isZh) "喵喵在线" else "Meow Active",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MeowOrange
+                    )
+                }
             }
         }
-
-        Box {
-            IconButton(
-                onClick = { showMenu = true },
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(Color(0xFFF8FAFC), CircleShape)
-                    .testTag("top_app_bar_menu")
-            ) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Menu Options",
-                    tint = Slate900,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            DropdownMenu(
-                expanded = showMenu,
-                onDismissRequest = { showMenu = false },
-                modifier = Modifier.background(Color.White, RoundedCornerShape(16.dp))
-            ) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = if (isZh) "重置相册演示数据" else "Reset Demo Gallery",
-                            fontWeight = FontWeight.Bold,
-                            color = WarmOrange
-                        )
-                    },
-                    onClick = {
-                        showMenu = false
-                        onReset()
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = null,
-                            tint = WarmOrange
-                        )
-                    },
-                    modifier = Modifier.testTag("menu_reset_database")
-                )
-            }
-        }
+        HorizontalDivider(color = MeowChocoLight.copy(alpha = 0.4f), thickness = 1.dp)
     }
 }
 
@@ -234,88 +220,91 @@ fun GalleryBottomNavigationBar(
     isZh: Boolean,
     onTabSelected: (AppTab) -> Unit
 ) {
-    NavigationBar(
-        modifier = Modifier.navigationBarsPadding(),
-        containerColor = Color.White,
-        tonalElevation = 8.dp
-    ) {
-        NavigationBarItem(
-            selected = currentTab == AppTab.SMART,
-            onClick = { onTabSelected(AppTab.SMART) },
-            icon = {
-                Icon(
-                    imageVector = if (currentTab == AppTab.SMART) Icons.Default.AutoAwesome else Icons.Outlined.AutoAwesome,
-                    contentDescription = "AI Smart"
-                )
-            },
-            label = {
-                Text(
-                    text = if (isZh) "AI 智能" else "AI Smart",
-                    fontWeight = if (currentTab == AppTab.SMART) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = 11.sp
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = VibrantBlueDark,
-                selectedTextColor = VibrantBlueDark,
-                indicatorColor = SoftBlueBg,
-                unselectedIconColor = Slate600,
-                unselectedTextColor = Slate600
-            ),
-            modifier = Modifier.testTag("nav_smart_tab")
-        )
+    Column(modifier = Modifier.background(Color.White)) {
+        HorizontalDivider(color = MeowChocoLight.copy(alpha = 0.4f), thickness = 1.dp)
+        NavigationBar(
+            modifier = Modifier.navigationBarsPadding(),
+            containerColor = Color.White,
+            tonalElevation = 0.dp
+        ) {
+            NavigationBarItem(
+                selected = currentTab == AppTab.SMART,
+                onClick = { onTabSelected(AppTab.SMART) },
+                icon = {
+                    Icon(
+                        imageVector = if (currentTab == AppTab.SMART) Icons.Default.Category else Icons.Outlined.Category,
+                        contentDescription = "Categories"
+                    )
+                },
+                label = {
+                    Text(
+                        text = if (isZh) "相册分类" else "Categories",
+                        fontWeight = if (currentTab == AppTab.SMART) FontWeight.ExtraBold else FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = VibrantBlue,
+                    selectedTextColor = VibrantBlue,
+                    indicatorColor = MeowOrangeLight,
+                    unselectedIconColor = Slate600,
+                    unselectedTextColor = Slate600
+                ),
+                modifier = Modifier.testTag("nav_smart_tab")
+            )
 
-        NavigationBarItem(
-            selected = currentTab == AppTab.CLEANER,
-            onClick = { onTabSelected(AppTab.CLEANER) },
-            icon = {
-                Icon(
-                    imageVector = if (currentTab == AppTab.CLEANER) Icons.Default.CleaningServices else Icons.Outlined.CleaningServices,
-                    contentDescription = "Cleaner"
-                )
-            },
-            label = {
-                Text(
-                    text = if (isZh) "相册清理" else "Cleaner",
-                    fontWeight = if (currentTab == AppTab.CLEANER) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = 11.sp
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = VibrantBlueDark,
-                selectedTextColor = VibrantBlueDark,
-                indicatorColor = SoftBlueBg,
-                unselectedIconColor = Slate600,
-                unselectedTextColor = Slate600
-            ),
-            modifier = Modifier.testTag("nav_cleaner_tab")
-        )
+            NavigationBarItem(
+                selected = currentTab == AppTab.CLEANER,
+                onClick = { onTabSelected(AppTab.CLEANER) },
+                icon = {
+                    Icon(
+                        imageVector = if (currentTab == AppTab.CLEANER) Icons.Default.CleaningServices else Icons.Outlined.CleaningServices,
+                        contentDescription = "Cleaner"
+                    )
+                },
+                label = {
+                    Text(
+                        text = if (isZh) "相册清理" else "Cleaner",
+                        fontWeight = if (currentTab == AppTab.CLEANER) FontWeight.ExtraBold else FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = VibrantBlue,
+                    selectedTextColor = VibrantBlue,
+                    indicatorColor = MeowOrangeLight,
+                    unselectedIconColor = Slate600,
+                    unselectedTextColor = Slate600
+                ),
+                modifier = Modifier.testTag("nav_cleaner_tab")
+            )
 
-        NavigationBarItem(
-            selected = currentTab == AppTab.PROFILE,
-            onClick = { onTabSelected(AppTab.PROFILE) },
-            icon = {
-                Icon(
-                    imageVector = if (currentTab == AppTab.PROFILE) Icons.Default.Person else Icons.Outlined.Person,
-                    contentDescription = "Profile"
-                )
-            },
-            label = {
-                Text(
-                    text = if (isZh) "个人中心" else "Profile",
-                    fontWeight = if (currentTab == AppTab.PROFILE) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = 11.sp
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = VibrantBlueDark,
-                selectedTextColor = VibrantBlueDark,
-                indicatorColor = SoftBlueBg,
-                unselectedIconColor = Slate600,
-                unselectedTextColor = Slate600
-            ),
-            modifier = Modifier.testTag("nav_profile_tab")
-        )
+            NavigationBarItem(
+                selected = currentTab == AppTab.PROFILE,
+                onClick = { onTabSelected(AppTab.PROFILE) },
+                icon = {
+                    Icon(
+                        imageVector = if (currentTab == AppTab.PROFILE) Icons.Default.Person else Icons.Outlined.Person,
+                        contentDescription = "Profile"
+                    )
+                },
+                label = {
+                    Text(
+                        text = if (isZh) "个人中心" else "Profile",
+                        fontWeight = if (currentTab == AppTab.PROFILE) FontWeight.ExtraBold else FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = VibrantBlue,
+                    selectedTextColor = VibrantBlue,
+                    indicatorColor = MeowOrangeLight,
+                    unselectedIconColor = Slate600,
+                    unselectedTextColor = Slate600
+                ),
+                modifier = Modifier.testTag("nav_profile_tab")
+            )
+        }
     }
 }
 

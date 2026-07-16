@@ -1,6 +1,6 @@
 {
-  "name": "AI Gallery Clean",
-  "description": "An AI-powered smart gallery manager that categorizes images, groups faces, finds similar duplicate photos, and offers instant cleanup options.",
+  "name": "喵喵相册",
+  "description": "A super cute, cat-themed smart photo manager that automatically categorizes photos, groups faces, and easily removes duplicate/similar pictures offline.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

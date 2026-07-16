@@ -21,7 +21,7 @@ class GreetingScreenshotTest {
 
   @Test
   fun greeting_screenshot() {
-    composeTestRule.setContent { MyApplicationTheme { GalleryTopBar(isZh = true, onReset = {}) } }
+    composeTestRule.setContent { MyApplicationTheme { GalleryTopBar(currentTab = com.example.ui.AppTab.SMART, isZh = true) } }
 
     composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/greeting.png")
   }
